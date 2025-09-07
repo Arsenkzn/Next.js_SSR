@@ -57,7 +57,7 @@ export const CreateEventButton = ({
             href="http://localhost:3000/api/auth/signin"
             className="h-10 px-6 font-semibold rounded-md border border-slate-200 text-slate-900 align-middle leading-10 hover:bg-slate-50 transition-colors flex items-center"
           >
-            Войти
+            Bойти
           </Link>
         )}
       </div>
