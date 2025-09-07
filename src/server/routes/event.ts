@@ -27,9 +27,11 @@ export const eventRouter = router({
       return prisma.event.findUnique({
         where: input,
         select: {
+          id: true,
           title: true,
           description: true,
           date: true,
+          authorId: true,
           participations: {
             select: {
               user: {
@@ -62,6 +64,43 @@ export const eventRouter = router({
           eventId: input.id,
           userId: user.id,
         },
+      });
+    }),
+  leave: procedure
+    .input(z.object({ eventId: z.number() }))
+    .use(isAuth)
+    .mutation(async ({ input, ctx: { user } }) => {
+      const { eventId } = input;
+
+      return prisma.participation.delete({
+        where: {
+          userId_eventId: {
+            userId: user.id,
+            eventId: eventId,
+          },
+        },
+      });
+    }),
+  update: procedure
+    .input(CreateEventSchema.extend({ id: z.number() }))
+    .use(isAuth)
+    .mutation(async ({ input, ctx: { user } }) => {
+      const { id, ...data } = input;
+      const event = await prisma.event.findUnique({
+        where: { id },
+      });
+
+      if (!event) {
+        throw new Error("Событие не найдено");
+      }
+
+      if (event.authorId !== user.id) {
+        throw new Error("Вы можете редактировать только свои события");
+      }
+
+      return prisma.event.update({
+        where: { id },
+        data,
       });
     }),
 });

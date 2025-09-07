@@ -8,9 +8,6 @@ import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 function getBaseUrl() {
   if (typeof window !== "undefined") return "";
 
-  // if (process.env.VERCEL_URL)
-  //   return `https://${process.env.VERCEL_URL}`;
-
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 
@@ -38,11 +35,7 @@ export const trpc = createTRPCNext<AppRouter>({
               return {};
             }
 
-            const {
-              // If you're using Node 18 before 18.15.0, omit the "connection" header
-              connection: _connection,
-              ...headers
-            } = ctx.req.headers;
+            const { connection: _connection, ...headers } = ctx.req.headers;
             return headers;
           },
         }),

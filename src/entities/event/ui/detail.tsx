@@ -1,19 +1,37 @@
 import { RouterOutput } from "@/shared/api";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
 
-type EventDetailProps = NonNullable<RouterOutput["event"]["findUnique"]>;
+type EventDetailProps = NonNullable<RouterOutput["event"]["findUnique"]> & {
+  authorId?: number;
+  id: number;
+};
 
 export const EventDetail = ({
+  id,
   title,
   description,
   date,
   participations,
+  authorId,
 }: EventDetailProps) => {
+  const { data: session } = useSession();
+  const canEdit = session?.user?.id === authorId;
+
   return (
     <div>
-      <div className="px-4 sm:px-0">
+      <div className="px-4 sm:px-0 flex justify-between items-center">
         <h3 className="text-base font-semibold leading-7 text-gray-900">
           Информация о событии
         </h3>
+        {canEdit && id && (
+          <Link
+            href={`/events/${id}/edit`}
+            className="rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Редактировать событие
+          </Link>
+        )}
       </div>
       <div className="mt-6 border-t border-gray-100">
         <dl className="divide-y divide-gray-100">
